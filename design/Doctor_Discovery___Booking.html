@@ -1,0 +1,312 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doctor Discovery &amp; Booking — MediSync</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="bee30c840d7c9f7f===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#166534',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#92400E',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#005454',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0B6E6E',
+        'light-on-primary-container': '#9DEDEC',
+        'light-secondary': '#476363',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#C9E9E8',
+        'light-on-secondary-container': '#2F4C4B',
+        'light-tertiary': '#733C1A',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDBCA',
+        'light-on-tertiary-container': '#522303',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7FAF9',
+        'light-on-background': '#181C1C',
+        'light-surface': '#F7FAF9',
+        'light-surface-dim': '#D7DBDA',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F4F3',
+        'light-surface-container': '#EBEEEE',
+        'light-surface-container-high': '#E6E9E8',
+        'light-surface-container-highest': '#E0E3E2',
+        'light-on-surface': '#181C1C',
+        'light-surface-variant': '#DAE5E4',
+        'light-on-surface-variant': '#3E4948',
+        'light-outline': '#6E7979',
+        'light-outline-variant': '#BEC9C8',
+        'light-inverse-surface': '#2D3131',
+        'light-inverse-on-surface': '#EEF1F0',
+        'light-inverse-primary': '#84D4D3',
+        'dark-primary': '#84D4D3',
+        'dark-on-primary': '#003737',
+        'dark-primary-container': '#0B6E6E',
+        'dark-on-primary-container': '#9DEDEC',
+        'dark-secondary': '#AECCCC',
+        'dark-on-secondary': '#183535',
+        'dark-secondary-container': '#2F4C4B',
+        'dark-on-secondary-container': '#C9E9E8',
+        'dark-tertiary': '#FFB68E',
+        'dark-on-tertiary': '#522303',
+        'dark-tertiary-container': '#90532F',
+        'dark-on-tertiary-container': '#FFD7C3',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101414',
+        'dark-on-background': '#E0E3E2',
+        'dark-surface': '#101414',
+        'dark-surface-dim': '#101414',
+        'dark-surface-bright': '#363A3A',
+        'dark-surface-container-lowest': '#0B0F0F',
+        'dark-surface-container-low': '#181C1C',
+        'dark-surface-container': '#1C2020',
+        'dark-surface-container-high': '#272B2B',
+        'dark-surface-container-highest': '#313635',
+        'dark-on-surface': '#E0E3E2',
+        'dark-surface-variant': '#3E4948',
+        'dark-on-surface-variant': '#BEC9C8',
+        'dark-outline': '#889392',
+        'dark-outline-variant': '#3E4948',
+        'dark-inverse-surface': '#E0E3E2',
+        'dark-inverse-on-surface': '#2D3131',
+        'dark-inverse-primary': '#006A6A',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Radio Canada Big"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Mulish:wght@600;700&amp;family=Radio+Canada+Big:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+    <!-- Patient Top Navigation Shell -->
+    <header class="sticky top-0 z-20 bg-light-surface-container-lowest border-b border-light-outline-variant px-6 py-4">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-6">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded bg-light-primary text-light-on-primary flex items-center justify-center">
+              <span class="material-symbols-outlined">local_hospital</span>
+            </div>
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">MediSync</span>
+          </div>
+          <nav aria-label="Patient navigation" class="flex items-center gap-2">
+            <a href="../patient-discovery/DoctorDiscovery.html" class="px-3.5 py-2 rounded bg-light-secondary-container text-light-on-secondary-container">
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Find a doctor</span>
+            </a>
+            <a href="../patient-portal/PatientPortal.html" class="px-3.5 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low">
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">My portal</span>
+            </a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="text-right">
+            <p data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface">Sameer Kulkarni</p>
+            <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">MS-2026-0412</p>
+          </div>
+          <a href="../auth-sign-in/SignIn.html" aria-label="Sign out" class="p-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined">logout</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 p-6 max-w-7xl w-full mx-auto flex flex-col gap-6">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Book a consultation</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant mt-1">Arogya Polyclinic, Nashik • Real-time conflict-safe slot availability</p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <select class="rounded border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2 text-body-md">
+            <option>All departments</option>
+            <option>General Medicine</option>
+            <option>Pediatrics</option>
+            <option>Orthopedics</option>
+          </select>
+          <input type="date" value="2026-12-03" class="rounded border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2 text-body-md">
+        </div>
+      </div>
+
+      <!-- Booking Confirmation Banner -->
+      <div id="booking-confirm" class="hidden rounded-md p-4 bg-success-container text-on-success-container flex items-center justify-between gap-4">
+        <div class="flex items-center gap-2.5">
+          <span class="material-symbols-outlined">event_available</span>
+          <span data-design-text-token="body-md" class="font-body text-body-md">Appointment confirmed with Dr. Arjun Mehta for 03 Dec 2026 at 11:30 AM (Ref: APT-9042).</span>
+        </div>
+        <a href="../patient-portal/PatientPortal.html" class="underline">
+          <span data-design-text-token="label-md" class="font-body text-label-md">View in portal</span>
+        </a>
+      </div>
+
+      <!-- Doctor Cards -->
+      <section class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+        <!-- Dr. Arjun Mehta -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-5 flex flex-col justify-between gap-5">
+          <div class="flex flex-col gap-4">
+            <div class="flex items-start gap-3.5">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCpDEoiBDiUNSq7HBzQJjs3oPTa83vLYqor_L37Kfcg5xUFIZoAj9XuLgsM0_rP8pe1fjA1TrJaeMQbTcyMNE45yGsAhMnGBLLTmmBuelanLeqmUyD3zNGGSl9R1reBO1PZKDe4ZyVwfTlUzjrUkYat-PneOlLQxFShKWDHRT7DV5xAQ1BJLZceKmOcuJt6F4_glUHIu_ZV5kMfTjg0FPKmNoTVRBxKDo-whwImGSYWo6zT6Ivx" alt="Dr. Arjun Mehta" class="w-14 h-14 rounded-full object-cover shrink-0" data-stitch-original-src="c797d5e88702d37e===../../images/doctor_arjun.jpg">
+              <div class="flex-1 min-w-0">
+                <h2 data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface">Dr. Arjun Mehta</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">General Medicine • MD, 14 yrs</p>
+                <p data-design-text-token="label-md" class="font-mono text-label-md text-light-primary tabular-nums mt-1">₹500 consultation</p>
+              </div>
+            </div>
+            <div>
+              <p data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant mb-2">Available slots today (03 Dec)</p>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="selectSlot(this)" class="slot-btn px-2.5 py-2 rounded border border-light-primary bg-light-secondary-container text-light-on-secondary-container"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm">11:30 AM</span></button>
+                <button type="button" onclick="selectSlot(this)" class="slot-btn px-2.5 py-2 rounded border border-light-outline-variant hover:border-light-primary"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm">12:00 PM</span></button>
+                <button type="button" onclick="selectSlot(this)" class="slot-btn px-2.5 py-2 rounded border border-light-outline-variant hover:border-light-primary"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm">12:30 PM</span></button>
+              </div>
+            </div>
+          </div>
+          <footer class="pt-3 border-t border-light-outline-variant">
+            <button type="button" onclick="document.getElementById(&#39;booking-confirm&#39;).classList.remove(&#39;hidden&#39;)" class="w-full py-2.5 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container">
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Confirm 11:30 AM slot</span>
+            </button>
+          </footer>
+        </article>
+
+        <!-- Dr. Kavita Deshmukh -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-5 flex flex-col justify-between gap-5">
+          <div class="flex flex-col gap-4">
+            <div class="flex items-start gap-3.5">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAcLIgZt29HZNMvq_VDGbQYWKNTB1VQN7KNgBc883eWruSvyarkO7D7R_MIXS_oj9iT6IXuar24kFXJJVn05UN0LWRnzjFljgEzRbW9A6oIOZ7pGvM9y1Amx5_5QwKaU-rSzqjS3vnEpFx8P9WuG2QHIlKyDgcwNj9r7nNl0TdNSa9BsiHKRlkdQ93gAMUYFbZy0HKHAPly55GoXrAQSNnJon4ClO586RaHfsQ-JCIkSa5fS1u8fw" alt="Dr. Kavita Deshmukh" class="w-14 h-14 rounded-full object-cover shrink-0" data-stitch-original-src="d57aedbde44df37f===../../images/doctor_kavita.jpg">
+              <div class="flex-1 min-w-0">
+                <h2 data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface">Dr. Kavita Deshmukh</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Pediatrics • DCH, 11 yrs</p>
+                <p data-design-text-token="label-md" class="font-mono text-label-md text-light-primary tabular-nums mt-1">₹600 consultation</p>
+              </div>
+            </div>
+            <div>
+              <p data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant mb-2">Available slots today (03 Dec)</p>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" class="px-2.5 py-2 rounded border border-light-outline-variant hover:border-light-primary"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm">11:45 AM</span></button>
+                <button type="button" class="px-2.5 py-2 rounded border border-light-outline-variant hover:border-light-primary"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm">04:15 PM</span></button>
+                <button type="button" class="px-2.5 py-2 rounded border border-light-outline-variant hover:border-light-primary"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm">04:45 PM</span></button>
+              </div>
+            </div>
+          </div>
+          <footer class="pt-3 border-t border-light-outline-variant">
+            <button type="button" class="w-full py-2.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low">
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Select a slot to book</span>
+            </button>
+          </footer>
+        </article>
+
+        <!-- Dr. Rohan Joshi -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-5 flex flex-col justify-between gap-5">
+          <div class="flex flex-col gap-4">
+            <div class="flex items-start gap-3.5">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCnUxzCB_sJUJ-hCmPjKCHFbhcxeYNC9w1Kz0ZwESEOnSQ0XR1Bzu_4ulnvPAlLnB9G1Lk2Qn_VX99bEX_5n073GmYfvCMrYTrMHecnpzbnOxHr_MWVLH1jS9UaFoLQM5K-QFKpt_c63gaSWrnqN__rcecqisZO1IazkPYHD2LoA87xRG085yctxhkuRaBqySfObyDN_JDmmS5jYfwaGw6MqjWzaElfK4jX4zwJcqKQSxxEq3g" alt="Dr. Rohan Joshi" class="w-14 h-14 rounded-full object-cover shrink-0" data-stitch-original-src="1b41f953d768a016===../../images/doctor_rohan.jpg">
+              <div class="flex-1 min-w-0">
+                <h2 data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface">Dr. Rohan Joshi</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Orthopedics • MS Ortho, 9 yrs</p>
+                <p data-design-text-token="label-md" class="font-mono text-label-md text-light-primary tabular-nums mt-1">₹700 consultation</p>
+              </div>
+            </div>
+            <div>
+              <p data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant mb-2">Available slots today (03 Dec)</p>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" class="px-2.5 py-2 rounded border border-light-outline-variant hover:border-light-primary"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm">02:30 PM</span></button>
+                <button type="button" class="px-2.5 py-2 rounded border border-light-outline-variant hover:border-light-primary"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm">03:00 PM</span></button>
+                <button type="button" class="px-2.5 py-2 rounded border border-light-outline-variant hover:border-light-primary"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm">03:30 PM</span></button>
+              </div>
+            </div>
+          </div>
+          <footer class="pt-3 border-t border-light-outline-variant">
+            <button type="button" class="w-full py-2.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low">
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Select a slot to book</span>
+            </button>
+          </footer>
+        </article>
+      </section>
+    </main>
+  </div>
+  <script>
+    function selectSlot(btn) {
+      document.querySelectorAll('.slot-btn').forEach(b => {
+        b.className = 'slot-btn px-2.5 py-2 rounded border border-light-outline-variant hover:border-light-primary';
+      });
+      btn.className = 'slot-btn px-2.5 py-2 rounded border border-light-primary bg-light-secondary-container text-light-on-secondary-container';
+    }
+  </script>
+
+
+</body></html>

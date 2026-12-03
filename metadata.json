@@ -1,0 +1,6 @@
+{
+  "name": "MediSync",
+  "description": "Full-stack, role-based Hospital Management System for Arogya Polyclinic & multi-tenant clinical operations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
