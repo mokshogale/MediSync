@@ -2,6 +2,8 @@
 
 ## [2026-12-04]
 ### Changed
+- Verified production startup and `/api/health` with an isolated SQLite database; the endpoint returned HTTP 200 with `db: connected`.
+- Removed the Vite build warning caused by legacy `__dirname` usage in `vite.config.ts`; asset copying and aliases now use `import.meta.dirname`.
 - Moved backend modules from `server/` to the visible project-level `backend/` directory while preserving the root `server.ts` entrypoint and runtime scripts.
 - Revalidated lint, all 11 tests, production build, and production `/api/health` after the move.
 

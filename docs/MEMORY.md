@@ -37,10 +37,10 @@
 - Never commit `.env` or log secrets/passwords/tokens/clinical notes.
 
 ## Known Issues
-- Vite build emits a non-blocking warning about `__dirname` in `vite.config.ts`; build currently succeeds.
+- None currently recorded.
 
 ## Next Actions
-1. For staging deployment, verify environment, persistence, backups, and frontend/API flows on the chosen host.
+1. On the chosen staging host, verify environment, persistence, backups, TLS, and end-to-end frontend/API flows.
 
 ## Important Files
 - `server.ts` — Main HTTP + Vite/static entrypoint.
