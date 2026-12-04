@@ -2,7 +2,7 @@
 
 ## Current State
 - **Backend status**: Modularized Express + TypeScript REST API (`/api/v1`) running on Node v24 + `node:sqlite` (`medisync.db`).
-- **Current module**: Complete; production entrypoint startup verified.
+- **Current module**: Complete; production entrypoint and health check verified.
 - **Current phase**: Phase 1 — MVP Production Hardening.
 
 ## Completed
@@ -21,7 +21,7 @@
 - Automated unit & integration tests in `tests/unit/` and `tests/integration/` (11/11 passing).
 
 ## In Progress
-- Production `npm start` boot succeeds with isolated database and production settings; direct loopback probe was unavailable in the execution environment. Integration test independently verifies `/api/health`.
+- Production `npm start` boot and direct `/api/health` probe succeed with production settings and an isolated database.
 
 ## Important Decisions
 - `DEC-001`: Retained `node:sqlite` (`medisync.db`, WAL mode) behind `server/repositories/` instead of MongoDB for zero-daemon local operation and atomic `BEGIN IMMEDIATE` transactions.
@@ -37,11 +37,10 @@
 - Never commit `.env` or log secrets/passwords/tokens/clinical notes.
 
 ## Known Issues
-- Verify `node server.ts` (`npm start`) compatibility with Node v24 native TS stripping (e.g. `enum` / `namespace` / `.ts` imports).
+- Vite build emits a non-blocking warning about `__dirname` in `vite.config.ts`; build currently succeeds.
 
 ## Next Actions
-1. Retry direct production-process health probe in an environment with local loopback access.
-2. Continue only with newly identified PRD requirements or deployment blockers.
+1. Continue with staging deployment and verify environment, persistence, backups, and frontend/API flows on the chosen host.
 
 ## Important Files
 - `server.ts` — Main HTTP + Vite/static entrypoint.

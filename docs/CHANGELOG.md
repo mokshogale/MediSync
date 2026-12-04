@@ -3,6 +3,7 @@
 ## [2026-12-04]
 ### Added
 - Closed patient profile update, appointment no-show, and bill void coverage; added integration coverage for protected profile fields and idempotent transitions.
+- Verified production-mode server health (`HTTP 200`, database connected) using an isolated SQLite database.
 
 ### Added
 - Created persistent `/docs` AI context system (`CONTEXT.md`, `REQUIREMENTS.md`, `ARCHITECTURE.md`, `API_CONTRACT.md`, `DATABASE.md`, `DECISIONS.md`, `BUSINESS_RULES.md`, `SECURITY.md`, `ERROR_HANDLING.md`, `VALIDATION.md`, `TESTING.md`, `DEPLOYMENT.md`, `CHANGELOG.md`, `TODO.md`).

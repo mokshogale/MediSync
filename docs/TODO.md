@@ -17,4 +17,4 @@
 - [x] Final verification (`npm run lint`, `npm test`, `npm run build`)
 - [x] Production `npm start` entrypoint starts successfully with an isolated database
 - [x] `/api/health` passes through the integration HTTP server
-- [!] Direct `/api/health` probe against the separately launched production process timed out in this execution environment; retry where local loopback access is available
+- [x] Direct `/api/health` returns HTTP 200 with `db: connected` from a production-mode server process using an isolated database
