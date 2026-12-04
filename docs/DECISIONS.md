@@ -1,0 +1,50 @@
+# MediSync — Architecture Decision Log
+
+## DEC-001
+- **Decision**: Retain `node:sqlite` (`DatabaseSync` on `medisync.db`) behind a Repository abstraction instead of migrating to MongoDB/Mongoose in this phase.
+- **Why**: The existing workspace already implements the full schema, WAL mode, `BEGIN IMMEDIATE` transactions, unique constraints, and seed data in `node:sqlite`, while no MongoDB instance or Mongoose driver is installed. Isolating SQL inside `server/repositories/` keeps the service layer DB-agnostic for future MongoDB/PostgreSQL migration without breaking local execution or adding dependency bloat.
+- **Alternatives considered**: Replacing `server/db.ts` with `mongoose` / `mongodb-memory-server`. Rejected because it violates existing-structure adaptation rules and requires external DB infrastructure.
+- **Impact**: Repositories contain all SQLite queries; services operate on plain domain objects.
+- **Date**: 2026-12-04
+
+## DEC-002
+- **Decision**: Preserve `server/` root layout and `server.ts` entrypoint while organizing `server/` into clean modular subdirectories (`config`, `constants`, `db`, `middlewares`, `validators`, `repositories`, `services`, `controllers`, `routes`, `integrations`).
+- **Why**: `package.json` (`tsx server.ts` / `node server.ts`) and Vite dev middleware are wired to `server.ts` at project root. Keeping `server.ts` and `server/` avoids unnecessary restructuring while achieving strict separation of concerns.
+- **Alternatives considered**: Moving everything to a separate `backend/src/` directory. Rejected per change-control and existing-structure guidelines.
+- **Impact**: Existing scripts (`npm run dev`, `npm run build`, `npm run lint`) continue working seamlessly.
+- **Date**: 2026-12-04
+
+## DEC-003
+- **Decision**: Dual-key centralized error payload (`{ success: false, error, message, code, errors? }`).
+- **Why**: The existing frontend `src/lib/api.ts` reads `parsed.error` and `parsed.code`, whereas standard backend error handling specifies `{ success: false, message, code, errors }`. Including both `error` and `message` with identical safe strings guarantees zero frontend regressions while adhering to the standard error envelope.
+- **Alternatives considered**: Changing `src/lib/api.ts` to only read `message`. Rejected to preserve frontend compatibility.
+- **Impact**: All error responses flow through `AppError` + `errorHandler` middleware.
+- **Date**: 2026-12-04
+
+## DEC-004
+- **Decision**: Keep opaque HMAC-SHA256-hashed Bearer tokens stored in `sessions` table with `scrypt` password hashing.
+- **Why**: Existing `src/lib/api.ts` stores the Bearer token strictly in JS memory (`memoryToken`) and never in `localStorage`/`sessionStorage`, and `sessions` table already supports immediate server-side revocation (`FR-AUTH-04`, `FR-ADM-02` deactivation revocation). `crypto.scryptSync` is a native, memory-hard KDF requiring no external native binary compilation on Windows.
+- **Alternatives considered**: Stateless JWTs (harder to revoke immediately on staff deactivation without a blocklist) or `bcrypt` native package (unnecessary build dependency when Node's built-in `scrypt` is present).
+- **Impact**: Instant session revocation on logout, password reset, and staff deactivation; `SESSION_SECRET` required in production.
+- **Date**: 2026-12-04
+
+## DEC-005
+- **Decision**: Reconcile `/api/v1/admin/reports` strictly against persisted database records without hardcoded offset constants (`+ 68400` / `+ 113`).
+- **Why**: PRD `FR-ADM-05` explicitly requires: *"Report totals reconcile with source data and display selected date range, timezone and generation timestamp."* Hardcoded synthetic offsets violate data integrity.
+- **Alternatives considered**: Keeping the prototype's `+ 68400` offset. Rejected as a business-rule/PRD violation.
+- **Impact**: Operational reports accurately reflect actual paid bills, busiest weekday derived from appointments, and real doctor counts.
+- **Date**: 2026-12-04
+
+## DEC-006
+- **Decision**: Gate `/api/v1/auth/demo-session` and `previewResetToken` behind explicit opt-in in production (`NODE_ENV !== 'production'` or `ENABLE_DEMO_LOGIN === 'true'`).
+- **Why**: Prototype allowed demo login whenever `DISABLE_DEMO_LOGIN !== 'true'`, which is unsafe if deployed to production without setting that variable. Defaulting demo mode OFF in production prevents unauthenticated impersonation.
+- **Alternatives considered**: Leaving `DISABLE_DEMO_LOGIN !== 'true'`. Rejected for fail-closed production security.
+- **Impact**: Dev/test environments keep quick role preview working; production deployments fail closed.
+- **Date**: 2026-12-04
+
+## DEC-007
+- **Decision**: Support configurable multi-bucket slot reservation for duration + buffer (`slot_buckets`) while keeping backward-compatible 15-minute slot labels (`10:30 AM`, etc.).
+- **Why**: PRD `FR-APT-08` and Architecture Section 8 require preventing overlapping appointments when department slot durations/buffers span multiple 5- or 15-minute intervals. Using 5-minute atomic bucket keys (`YYYY-MM-DD|HH:MM` 24h) alongside primary slot key ensures any overlapping duration+buffer fails atomically at the DB unique index.
+- **Alternatives considered**: Keeping only exact start-time string keys. Rejected because 20-minute or 30-minute appointments could overlap adjacent 15-minute slots.
+- **Impact**: `slot_buckets` stores normalized 5-minute time buckets covering `[start, start + durationMin + bufferMin)` and availability checks verify all required buckets are free.
+- **Date**: 2026-12-04

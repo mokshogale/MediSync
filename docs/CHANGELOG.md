@@ -1,0 +1,20 @@
+# MediSync — Changelog
+
+## [2026-12-04]
+### Added
+- Created persistent `/docs` AI context system (`CONTEXT.md`, `REQUIREMENTS.md`, `ARCHITECTURE.md`, `API_CONTRACT.md`, `DATABASE.md`, `DECISIONS.md`, `BUSINESS_RULES.md`, `SECURITY.md`, `ERROR_HANDLING.md`, `VALIDATION.md`, `TESTING.md`, `DEPLOYMENT.md`, `CHANGELOG.md`, `TODO.md`).
+- Modularized backend architecture under `server/` (`config/`, `constants/`, `db/`, `middlewares/`, `validators/`, `repositories/`, `services/`, `controllers/`, `routes/`, `integrations/`).
+- Added centralized `AppError` + `errorHandler` + `notFoundHandler`, structured correlation logger, security headers & CORS middleware, and bounded rate limiter.
+- Added unit and integration test suite under `tests/`.
+
+### Changed
+- Replaced monolithic `server/routes.ts` inline SQL/logic with layered routes, controllers, services, and tenant-scoped repositories while preserving 100% frontend API compatibility.
+- Updated `slot_buckets` reservation to support duration + buffer overlap prevention at the database boundary.
+- Reconciled `/api/v1/admin/reports` strictly with persisted database records (removed hardcoded mock revenue/count offsets).
+- Audited `/api/v1/admin/audit-logs` read access per PRD Section 18.1.
+- Made demo login & reset-token preview fail-closed in `NODE_ENV=production`.
+
+### Fixed
+- Fixed unhandled synchronous exception in `POST /api/v1/bills` when line-item amounts were negative/invalid.
+- Added missing tenant ownership validation for `patientId` and `doctorId` in `POST /api/v1/bills` and walk-in `POST /api/v1/queue/check-in`.
+- Added doctor/schedule validation on appointment booking and rescheduling.

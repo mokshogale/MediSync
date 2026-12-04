@@ -1,12 +1,26 @@
+import crypto from 'node:crypto';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { computeSlotBucketKeys } from './utils/dates.ts';
 
-const DB_PATH = process.env.MEDISYNC_DB_PATH || path.resolve(process.cwd(), 'medisync.db');
+const resolveDbPath = (customPath?: string): string =>
+  customPath || process.env.MEDISYNC_DB_PATH || path.resolve(process.cwd(), 'medisync.db');
 
-export const db = new DatabaseSync(DB_PATH);
-
+export let db = new DatabaseSync(resolveDbPath());
 db.exec('PRAGMA journal_mode = WAL;');
 db.exec('PRAGMA foreign_keys = ON;');
+
+export function reopenDatabase(customPath?: string): DatabaseSync {
+  try {
+    db.close();
+  } catch {
+    // ignore if already closed
+  }
+  db = new DatabaseSync(resolveDbPath(customPath));
+  db.exec('PRAGMA journal_mode = WAL;');
+  db.exec('PRAGMA foreign_keys = ON;');
+  return db;
+}
 
 export function initSchema(): void {
   db.exec(`
@@ -51,6 +65,7 @@ export function initSchema(): void {
       revoked INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL
     );
+    CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(tenant_id, user_id);
 
     CREATE TABLE IF NOT EXISTS password_resets (
       id TEXT PRIMARY KEY,
@@ -61,6 +76,7 @@ export function initSchema(): void {
       used INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL
     );
+    CREATE INDEX IF NOT EXISTS idx_password_resets_token ON password_resets(token_hash);
 
     CREATE TABLE IF NOT EXISTS departments (
       id TEXT PRIMARY KEY,
@@ -104,6 +120,7 @@ export function initSchema(): void {
       status TEXT NOT NULL DEFAULT 'ACTIVE' CHECK(status IN ('ACTIVE','INACTIVE')),
       slots_json TEXT NOT NULL DEFAULT '[]'
     );
+    CREATE INDEX IF NOT EXISTS idx_doctors_tenant_status ON doctors(tenant_id, status);
 
     CREATE TABLE IF NOT EXISTS patients (
       id TEXT PRIMARY KEY,
@@ -138,6 +155,7 @@ export function initSchema(): void {
       updated_at TEXT NOT NULL
     );
     CREATE UNIQUE INDEX IF NOT EXISTS idx_apt_idempotency ON appointments(tenant_id, idempotency_key) WHERE idempotency_key IS NOT NULL;
+    CREATE INDEX IF NOT EXISTS idx_apt_tenant_date ON appointments(tenant_id, apt_date, doctor_id);
 
     CREATE TABLE IF NOT EXISTS slot_buckets (
       id TEXT PRIMARY KEY,
@@ -263,6 +281,7 @@ export function initSchema(): void {
       outcome TEXT NOT NULL CHECK(outcome IN ('SUCCESS','DENIED','CONFLICT')),
       created_at TEXT NOT NULL
     );
+    CREATE INDEX IF NOT EXISTS idx_audit_tenant_created ON audit_events(tenant_id, created_at DESC);
 
     CREATE TABLE IF NOT EXISTS notifications (
       id TEXT PRIMARY KEY,
@@ -274,7 +293,44 @@ export function initSchema(): void {
       is_read INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL
     );
+    CREATE INDEX IF NOT EXISTS idx_notif_user ON notifications(tenant_id, user_id, created_at DESC);
   `);
+
+  backfillNormalizedSlotBuckets();
+}
+
+/**
+ * Ensures any legacy slot_buckets rows using `YYYY-MM-DD|10:00 AM` also have normalized
+ * 5-minute `YYYY-MM-DD|B:<minute>` buckets so duration-overlap checks are consistent.
+ */
+function backfillNormalizedSlotBuckets(): void {
+  const activeApts = db
+    .prepare(
+      `SELECT id, tenant_id, doctor_id, apt_date, slot_time, duration_min
+       FROM appointments
+       WHERE status NOT IN ('CANCELLED', 'NO_SHOW') AND visit_type != 'WALK_IN'`
+    )
+    .all() as Array<{
+    id: string;
+    tenant_id: string;
+    doctor_id: string;
+    apt_date: string;
+    slot_time: string;
+    duration_min: number;
+  }>;
+
+  const insertBucket = db.prepare(
+    `INSERT OR IGNORE INTO slot_buckets (id, tenant_id, doctor_id, slot_key, appointment_id, created_at)
+     VALUES (?, ?, ?, ?, ?, ?)`
+  );
+
+  for (const apt of activeApts) {
+    const keys = computeSlotBucketKeys(apt.apt_date, apt.slot_time, apt.duration_min);
+    const now = new Date().toISOString();
+    for (const key of keys) {
+      insertBucket.run(`bkt_${crypto.randomUUID()}`, apt.tenant_id, apt.doctor_id, key, apt.id, now);
+    }
+  }
 }
 
 export function seedDatabase(): void {
@@ -417,33 +473,34 @@ export function seedDatabase(): void {
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?)`
   );
   const insertBucket = db.prepare(
-    `INSERT INTO slot_buckets (id, tenant_id, doctor_id, slot_key, appointment_id, created_at) VALUES (?, ?, ?, ?, ?, ?)`
+    `INSERT OR IGNORE INTO slot_buckets (id, tenant_id, doctor_id, slot_key, appointment_id, created_at) VALUES (?, ?, ?, ?, ?, ?)`
   );
+  const claimSeedBuckets = (docId: string, aptDate: string, slotTime: string, dur: number, aptId: string) => {
+    for (const key of computeSlotBucketKeys(aptDate, slotTime, dur)) {
+      insertBucket.run(`bkt_${crypto.randomUUID()}`, tenantId, docId, key, aptId, nowIso);
+    }
+  };
 
-  // Historical appointments for Ananya Verma (Clinical timeline)
   insertApt.run('apt_hist_1', tenantId, 'APT-8102', 'pat_ananya', 'doc_arjun', '2026-11-14', '10:00 AM', 15, 'SCHEDULED', 'Viral URI', 'COMPLETED', 'usr_neha', '2026-11-14T09:45:00+05:30', '2026-11-14T10:20:00+05:30');
   insertApt.run('apt_hist_2', tenantId, 'APT-6410', 'pat_ananya', 'doc_arjun', '2026-08-02', '10:30 AM', 15, 'SCHEDULED', 'Annual health check', 'COMPLETED', 'usr_neha', '2026-08-02T10:00:00+05:30', '2026-08-02T10:50:00+05:30');
-  // Historical appointment for Sameer Kulkarni
   insertApt.run('apt_hist_3', tenantId, 'APT-8311', 'pat_sameer', 'doc_arjun', '2026-11-18', '11:00 AM', 15, 'SCHEDULED', 'Seasonal allergic rhinitis', 'COMPLETED', 'usr_sameer', '2026-11-18T10:30:00+05:30', '2026-11-18T11:25:00+05:30');
 
-  // Today's active appointments (2026-12-03)
   insertApt.run('apt_suresh', tenantId, 'APT-9038', 'pat_suresh', 'doc_arjun', today, '10:00 AM', 15, 'SCHEDULED', 'Routine BP review', 'COMPLETED', 'usr_neha', '2026-12-03T09:30:00+05:30', '2026-12-03T10:20:00+05:30');
-  insertBucket.run('bkt_suresh', tenantId, 'doc_arjun', `${today}|10:00 AM`, 'apt_suresh', nowIso);
+  claimSeedBuckets('doc_arjun', today, '10:00 AM', 15, 'apt_suresh');
 
   insertApt.run('apt_ananya', tenantId, 'APT-9039', 'pat_ananya', 'doc_arjun', today, '10:30 AM', 15, 'FOLLOW_UP', 'Follow-up: Persistent cough & fever', 'IN_CONSULTATION', 'usr_neha', '2026-12-03T10:15:00+05:30', '2026-12-03T10:32:00+05:30');
-  insertBucket.run('bkt_ananya', tenantId, 'doc_arjun', `${today}|10:30 AM`, 'apt_ananya', nowIso);
+  claimSeedBuckets('doc_arjun', today, '10:30 AM', 15, 'apt_ananya');
 
   insertApt.run('apt_sameer', tenantId, 'APT-9040', 'pat_sameer', 'doc_arjun', today, '10:45 AM', 15, 'SCHEDULED', 'General consultation', 'CHECKED_IN', 'usr_sameer', '2026-12-03T09:00:00+05:30', '2026-12-03T10:36:00+05:30');
-  insertBucket.run('bkt_sameer', tenantId, 'doc_arjun', `${today}|10:45 AM`, 'apt_sameer', nowIso);
+  claimSeedBuckets('doc_arjun', today, '10:45 AM', 15, 'apt_sameer');
 
   insertApt.run('apt_rajeshwar', tenantId, 'APT-9041', 'pat_rajeshwar', 'doc_arjun', today, 'Walk-in 10:40 AM', 15, 'WALK_IN', 'Acute chest discomfort', 'CHECKED_IN', 'usr_neha', '2026-12-03T10:40:00+05:30', '2026-12-03T10:42:00+05:30');
 
   insertApt.run('apt_meera', tenantId, 'APT-9042', 'pat_meera', 'doc_kavita', today, '11:15 AM', 20, 'SCHEDULED', 'Paediatric review', 'BOOKED', 'usr_neha', '2026-12-03T09:10:00+05:30', '2026-12-03T09:10:00+05:30');
-  insertBucket.run('bkt_meera', tenantId, 'doc_kavita', `${today}|11:15 AM`, 'apt_meera', nowIso);
+  claimSeedBuckets('doc_kavita', today, '11:15 AM', 20, 'apt_meera');
 
-  // Future appointment for Sameer (10 Dec 2026)
   insertApt.run('apt_sameer_future', tenantId, 'APT-9055', 'pat_sameer', 'doc_rohan', '2026-12-10', '11:00 AM', 20, 'SCHEDULED', 'Knee pain assessment', 'BOOKED', 'usr_sameer', '2026-12-02T16:00:00+05:30', '2026-12-02T16:00:00+05:30');
-  insertBucket.run('bkt_sameer_future', tenantId, 'doc_rohan', `2026-12-10|11:00 AM`, 'apt_sameer_future', nowIso);
+  claimSeedBuckets('doc_rohan', '2026-12-10', '11:00 AM', 20, 'apt_sameer_future');
 
   // Queue entries for 2026-12-03
   const insertQueue = db.prepare(

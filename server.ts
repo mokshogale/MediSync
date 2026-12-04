@@ -1,26 +1,18 @@
 import path from 'node:path';
 import express from 'express';
-import { correlationMiddleware } from './server/auth.ts';
+import { config } from './server/config/env.ts';
+import { logger } from './server/config/logger.ts';
+import { createApiApp } from './server/app.ts';
 import { initSchema, seedDatabase } from './server/db.ts';
-import { apiRouter } from './server/routes.ts';
+import { errorHandler } from './server/middlewares/errorHandler.ts';
 
 async function startServer() {
   initSchema();
   seedDatabase();
 
-  const app = express();
-  app.set('trust proxy', 1);
-  app.use(express.json({ limit: '1mb' }));
-  app.use(correlationMiddleware);
+  const app = createApiApp();
 
-  app.get('/api/health', (_req, res) => {
-    res.json({ status: 'ok', service: 'medisync-api' });
-  });
-
-  app.use('/api/v1', apiRouter);
-
-  const isProd = process.env.NODE_ENV === 'production';
-  if (!isProd) {
+  if (!config.isProduction) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
@@ -35,13 +27,20 @@ async function startServer() {
     });
   }
 
-  const PORT = Number(process.env.PORT || 3000);
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`MediSync server listening on http://0.0.0.0:${PORT}`);
+  app.use(errorHandler);
+
+  app.listen(config.port, '0.0.0.0', () => {
+    logger.info('server_started', {
+      port: config.port,
+      nodeEnv: config.nodeEnv,
+      demoLoginEnabled: config.demoLoginEnabled,
+    });
   });
 }
 
 startServer().catch((err) => {
-  console.error('Failed to start MediSync server:', err);
+  logger.error('server_start_failed', {
+    error: err instanceof Error ? err.message : String(err),
+  });
   process.exit(1);
 });
