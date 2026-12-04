@@ -7,9 +7,8 @@ All authenticated endpoints require `Authorization: Bearer <token>`. Tenant cont
 
 ## 1. Auth & Onboarding
 - `POST /api/v1/auth/login` — Public (Rate limited). Req: `{ email, password, tenantId? }`. Res `200`: `{ token, expiresAt, user, tenant }`. Errors: `400 VALIDATION_ERROR`, `401 INVALID_CREDENTIALS`, `429 RATE_LIMITED`.
-- `POST /api/v1/auth/demo-session` — Public when demo login enabled (Rate limited). Req: `{ email, tenantId? }`. Res `200`: `{ token, expiresAt, user, tenant }`. Errors: `403 FORBIDDEN`, `401 INVALID_CREDENTIALS`.
 - `POST /api/v1/auth/register` — Public (Rate limited). Req: `{ fullName, email, phone, age?, gender?, password, tenantId? }`. Res `201`: `{ token, expiresAt, user, tenant }`. Errors: `400 VALIDATION_ERROR`, `409 DUPLICATE_EMAIL`.
-- `POST /api/v1/auth/forgot-password` — Public (Rate limited). Req: `{ email, tenantId? }`. Res `200`: `{ message, previewResetToken? }`. Non-enumerating.
+- `POST /api/v1/auth/forgot-password` — Public (Rate limited). Req: `{ email, tenantId? }`. Res `200`: `{ message, previewResetToken? }`. Non-enumerating; reset-token preview is available only in non-production environments.
 - `POST /api/v1/auth/reset-password` — Public (Rate limited). Req: `{ token, newPassword }`. Res `200`: `{ message }`. Errors: `400 VALIDATION_ERROR | INVALID_RESET_TOKEN`.
 - `POST /api/v1/auth/logout` — Auth: Any role. Res `200`: `{ ok: true }`.
 - `GET /api/v1/auth/me` — Auth: Any role. Res `200`: `{ user, tenant, patientProfile, unreadNotifications }`.

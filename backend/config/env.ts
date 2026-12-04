@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import crypto from 'node:crypto';
 import path from 'node:path';
 
@@ -7,9 +8,9 @@ export interface AppConfig {
   port: number;
   dbPath: string;
   sessionSecret: string;
+  initialAdminPassword?: string;
   sessionTtlMs: number;
   resetTokenTtlMs: number;
-  demoLoginEnabled: boolean;
   defaultFacilityDate: string;
   defaultTenantId: string;
   corsOrigins: string[];
@@ -28,13 +29,10 @@ export function loadConfig(): AppConfig {
     throw new Error('SESSION_SECRET (>= 32 chars) must be set in production.');
   }
 
-  // Fail closed in production unless explicitly enabled
-  const demoLoginEnabled =
-    process.env.DISABLE_DEMO_LOGIN === 'true'
-      ? false
-      : isProduction
-      ? process.env.ENABLE_DEMO_LOGIN === 'true'
-      : process.env.ENABLE_DEMO_LOGIN !== 'false';
+  const initialAdminPassword = process.env.INITIAL_ADMIN_PASSWORD || undefined;
+  if (initialAdminPassword && (initialAdminPassword.length < 8 || initialAdminPassword.length > 128)) {
+    throw new Error('INITIAL_ADMIN_PASSWORD must be between 8 and 128 characters.');
+  }
 
   const corsRaw = process.env.CORS_ORIGIN || '';
   const corsOrigins = corsRaw
@@ -48,9 +46,9 @@ export function loadConfig(): AppConfig {
     port: Number(process.env.PORT || 3000),
     dbPath: process.env.MEDISYNC_DB_PATH || path.resolve(process.cwd(), 'medisync.db'),
     sessionSecret: envSecret || fallbackEphemeralSecret,
+    initialAdminPassword,
     sessionTtlMs: 12 * 60 * 60 * 1000,
     resetTokenTtlMs: 15 * 60 * 1000,
-    demoLoginEnabled,
     defaultFacilityDate: process.env.DEFAULT_FACILITY_DATE || '2026-12-03',
     defaultTenantId: 'arogya-nashik',
     corsOrigins,

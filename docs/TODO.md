@@ -20,3 +20,5 @@
 - [x] Direct `/api/health` returns HTTP 200 with `db: connected` from a production-mode server process using an isolated database
 - [x] Moved backend implementation into the project-level `backend/` folder; tests and production entrypoint imports updated
 - [x] Final production startup and `/api/health` verification completed with an isolated database
+- [x] Removed public quick-role preview UI/API and added one-time seeded admin password provisioning
+- [ ] Deploy auth hardening and set `INITIAL_ADMIN_PASSWORD` privately in the Render service environment

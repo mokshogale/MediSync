@@ -1,6 +1,10 @@
 # MediSync — Changelog
 
 ## [2026-12-04]
+### Security
+- Removed the public quick-role preview from the sign-in screen and API; all workspaces now require password authentication and existing RBAC.
+- Added one-time initial admin password provisioning via `INITIAL_ADMIN_PASSWORD`; it only sets an empty password hash and never overwrites an existing credential.
+
 ### Changed
 - Verified production startup and `/api/health` with an isolated SQLite database; the endpoint returned HTTP 200 with `db: connected`.
 - Removed the Vite build warning caused by legacy `__dirname` usage in `vite.config.ts`; asset copying and aliases now use `import.meta.dirname`.

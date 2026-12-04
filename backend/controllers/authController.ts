@@ -1,7 +1,6 @@
 import type { Request, Response } from 'express';
 import { authService } from '../services/authService.ts';
 import {
-  validateDemoSessionInput,
   validateForgotPasswordInput,
   validateLoginInput,
   validateRegisterInput,
@@ -12,12 +11,6 @@ export const authController = {
   login(req: Request, res: Response): void {
     const input = validateLoginInput(req.body);
     const result = authService.login(input, req.correlationId);
-    res.json(result);
-  },
-
-  demoSession(req: Request, res: Response): void {
-    const input = validateDemoSessionInput(req.body);
-    const result = authService.demoSession(input, req.correlationId);
     res.json(result);
   },
 

@@ -5,10 +5,9 @@ See `.env.example`:
 - `NODE_ENV`: `development` | `production` | `test`
 - `PORT`: HTTP server port (default `3000`)
 - `SESSION_SECRET`: Cryptographic secret for HMAC token hashing (required in `production`, >= 32 chars)
+- `INITIAL_ADMIN_PASSWORD`: Private password (8–128 chars) provisioned once for the seeded admin account only when its password hash is empty. Set this in the deployment environment before first startup; never commit it. The admin email is `riya.sharma@arogyaclinic.in`.
 - `MEDISYNC_DB_PATH`: SQLite file path (default `./medisync.db`)
 - `CORS_ORIGIN`: Comma-separated allowed origins (optional; same-origin when omitted)
-- `ENABLE_DEMO_LOGIN`: `'true'` | `'false'` (defaults to `true` in non-production, `false` in production)
-- `DISABLE_DEMO_LOGIN`: Legacy override (`'true'` disables demo login in all environments)
 - `RATE_LIMIT_MAX_AUTH`: Max auth requests per minute per IP (default `20`)
 - `RATE_LIMIT_MAX_BOOKING`: Max booking mutations per minute per IP (default `30`)
 - `DEFAULT_FACILITY_DATE`: Optional demo reference date override (defaults to `'2026-12-03'` when running seeded pilot demo, or current IST date)
@@ -29,3 +28,4 @@ See `.env.example`:
 - Ensure `medisync.db` resides on persistent storage with scheduled daily backups (`RPO <= 24h`, `RTO <= 8h`).
 - Terminate HTTPS/TLS at reverse proxy/load balancer (`app.set('trust proxy', 1)`).
 - Never commit `.env` files.
+- Remove `INITIAL_ADMIN_PASSWORD` from the hosting environment after the initial password has been provisioned and persisted; it will not change an existing password hash.

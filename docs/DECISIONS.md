@@ -36,10 +36,10 @@
 - **Date**: 2026-12-04
 
 ## DEC-006
-- **Decision**: Gate `/api/v1/auth/demo-session` and `previewResetToken` behind explicit opt-in in production (`NODE_ENV !== 'production'` or `ENABLE_DEMO_LOGIN === 'true'`).
-- **Why**: Prototype allowed demo login whenever `DISABLE_DEMO_LOGIN !== 'true'`, which is unsafe if deployed to production without setting that variable. Defaulting demo mode OFF in production prevents unauthenticated impersonation.
-- **Alternatives considered**: Leaving `DISABLE_DEMO_LOGIN !== 'true'`. Rejected for fail-closed production security.
-- **Impact**: Dev/test environments keep quick role preview working; production deployments fail closed.
+- **Decision**: Superseded by DEC-009; the demo-session endpoint and quick role preview have been removed.
+- **Why**: A disabled-by-default demo endpoint still creates an unnecessary impersonation path that could be enabled accidentally.
+- **Alternatives considered**: Keeping demo login gated by environment. Rejected in favor of removing the endpoint entirely.
+- **Impact**: All environments require password authentication. Reset-token previews remain limited to development/test.
 - **Date**: 2026-12-04
 
 ## DEC-007
@@ -54,4 +54,11 @@
 - **Why**: The project owner requested a clearly visible backend folder; moving the existing modules satisfies this while retaining the working frontend integration and Node scripts.
 - **Alternatives considered**: Duplicating backend files under a new folder, rejected because it creates two sources of truth; moving the entrypoint too, rejected because existing scripts target root `server.ts`.
 - **Impact**: Imports, tests, and docs now use `backend/`; lint, all 11 tests, production build, and production health check pass after the move.
+- **Date**: 2026-12-04
+
+## DEC-009
+- **Decision**: Remove unauthenticated role preview and provision the seeded administrator password once through `INITIAL_ADMIN_PASSWORD`.
+- **Why**: Public role switching can impersonate staff accounts. A production admin needs a real password without shipping a shared credential or weakening authentication.
+- **Alternatives considered**: Keeping demo login enabled; hardcoding a default admin password. Both were rejected as unsafe.
+- **Impact**: All role sign-ins require email/password; the seeded admin password is set only when its hash is empty. Admin routes remain protected by authentication and RBAC.
 - **Date**: 2026-12-04

@@ -17,7 +17,6 @@ import { nowIso } from '../utils/dates.ts';
 import {
   AppError,
   ConflictError,
-  ForbiddenError,
   UnauthorizedError,
   ValidationError,
 } from '../utils/errors.ts';
@@ -66,50 +65,6 @@ export const authService = {
       targetType: 'user',
       targetId: user.id,
       summary: 'Signed in via password',
-      outcome: 'SUCCESS',
-    });
-
-    return {
-      token: session.token,
-      expiresAt: session.expiresAt,
-      user: {
-        id: user.id,
-        tenantId: user.tenant_id,
-        email: user.email,
-        fullName: user.full_name,
-        role: user.role,
-        departmentLabel: user.department_label,
-        patientId: user.patient_id,
-        doctorId: user.doctor_id,
-      },
-      tenant: sanitizeTenant(tenant),
-    };
-  },
-
-  demoSession(input: { email: string; tenantId: string }, correlationId?: string) {
-    if (!config.demoLoginEnabled) {
-      throw new ForbiddenError('Demo preview sign-in is disabled.');
-    }
-
-    const tenant = authRepository.findActiveTenant(input.tenantId);
-    const user = tenant ? authRepository.findUserByEmail(tenant.id, input.email) : undefined;
-
-    if (!tenant || !user || user.status !== 'ACTIVE') {
-      throw new UnauthorizedError('Account is unavailable or deactivated.', 'INVALID_CREDENTIALS');
-    }
-
-    const session = issueSession(user);
-    logAudit({
-      tenantId: user.tenant_id,
-      correlationId,
-      category: 'Authentication',
-      actorUserId: user.id,
-      actorName: `${user.full_name} (${formatRoleLabel(user.role)})`,
-      actorRole: user.role,
-      action: 'auth.login_success',
-      targetType: 'user',
-      targetId: user.id,
-      summary: 'Signed in via role preview',
       outcome: 'SUCCESS',
     });
 
@@ -240,7 +195,7 @@ export const authService = {
         outcome: 'SUCCESS',
       });
 
-      if (config.demoLoginEnabled) {
+      if (!config.isProduction) {
         previewResetToken = rawToken;
       }
     }

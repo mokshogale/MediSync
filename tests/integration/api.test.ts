@@ -9,15 +9,25 @@ const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'medisync-test-'));
 const tempDbPath = path.join(tempDir, 'test-medisync.db');
 process.env.MEDISYNC_DB_PATH = tempDbPath;
 process.env.NODE_ENV = 'test';
-process.env.ENABLE_DEMO_LOGIN = 'true';
 process.env.SESSION_SECRET = 'test-secret-key-at-least-32-characters-long';
 
 const { initSchema, seedDatabase, db } = await import('../../backend/db.ts');
 const { createApiApp } = await import('../../backend/app.ts');
+const { hashPassword } = await import('../../backend/middlewares/auth.ts');
+const { provisionInitialAdminPassword } = await import('../../backend/bootstrap.ts');
 const { resetRateLimiter } = await import('../../backend/middlewares/rateLimiter.ts');
 
 initSchema();
 seedDatabase();
+const testPassword = 'TestPassword123!';
+assert.throws(
+  () => provisionInitialAdminPassword(undefined, true),
+  /INITIAL_ADMIN_PASSWORD/
+);
+assert.equal(provisionInitialAdminPassword(testPassword), true);
+assert.equal(provisionInitialAdminPassword('AnotherPassword123!'), false);
+const testPasswordHash = hashPassword(testPassword);
+db.prepare(`UPDATE users SET password_hash = ? WHERE password_hash IS NULL`).run(testPasswordHash);
 
 const app = createApiApp();
 const server = app.listen(0, '127.0.0.1');
@@ -58,12 +68,12 @@ async function api(
   return { status: res.status, headers: res.headers, json, buf };
 }
 
-async function demoSignIn(email: string, tenantId?: string): Promise<string> {
-  const res = await api('/api/v1/auth/demo-session', {
+async function signIn(email: string, tenantId?: string): Promise<string> {
+  const res = await api('/api/v1/auth/login', {
     method: 'POST',
-    body: { email, ...(tenantId ? { tenantId } : {}) },
+    body: { email, password: testPassword, ...(tenantId ? { tenantId } : {}) },
   });
-  assert.equal(res.status, 200, `Demo sign-in failed for ${email}: ${JSON.stringify(res.json)}`);
+  assert.equal(res.status, 200, `Sign-in failed for ${email}: ${JSON.stringify(res.json)}`);
   return String(res.json.token);
 }
 
@@ -77,6 +87,23 @@ test('health endpoint & centralized 404/invalid JSON handling', async () => {
   assert.equal(missing.status, 404);
   assert.equal(missing.json.success, false);
   assert.equal(missing.json.code, 'NOT_FOUND');
+
+  const demoLogin = await api('/api/v1/auth/demo-session', {
+    method: 'POST',
+    body: { email: 'riya.sharma@arogyaclinic.in' },
+  });
+  assert.equal(demoLogin.status, 404);
+
+  const adminWithoutAuth = await api('/api/v1/admin/dashboard');
+  assert.equal(adminWithoutAuth.status, 401);
+
+  const adminLogin = await api('/api/v1/auth/login', {
+    method: 'POST',
+    body: { email: 'riya.sharma@arogyaclinic.in', password: testPassword },
+  });
+  assert.equal(adminLogin.status, 200);
+  assert.equal((adminLogin.json.user as { role: string }).role, 'ADMIN');
+  assert.equal(provisionInitialAdminPassword('DifferentPassword123!'), false);
 
   const badJson = await api('/api/v1/auth/login', { method: 'POST', rawBody: '{invalid-json' });
   assert.equal(badJson.status, 400);
@@ -168,9 +195,9 @@ test('auth registration, password login, logout, single-use reset, and session r
 
 test('RBAC, staff deactivation revokes active session (AT-13), and multi-tenant isolation', async () => {
   resetRateLimiter();
-  const adminToken = await demoSignIn('riya.sharma@arogyaclinic.in');
-  const patientToken = await demoSignIn('sameer.kulkarni@example.in');
-  const puneAdminToken = await demoSignIn('admin@sahyadriclinic.in', 'sahyadri-pune');
+  const adminToken = await signIn('riya.sharma@arogyaclinic.in');
+  const patientToken = await signIn('sameer.kulkarni@example.in');
+  const puneAdminToken = await signIn('admin@sahyadriclinic.in', 'sahyadri-pune');
 
   // Patient blocked from admin routes
   const forbiddenAdmin = await api('/api/v1/admin/dashboard', { token: patientToken });
@@ -189,7 +216,8 @@ test('RBAC, staff deactivation revokes active session (AT-13), and multi-tenant 
   assert.equal(invited.status, 201);
   const staffId = String(invited.json.id);
 
-  const kiranToken = await demoSignIn('kiran.desk@arogyaclinic.in');
+  db.prepare(`UPDATE users SET password_hash = ? WHERE id = ?`).run(testPasswordHash, staffId);
+  const kiranToken = await signIn('kiran.desk@arogyaclinic.in');
   const kiranMe = await api('/api/v1/auth/me', { token: kiranToken });
   assert.equal(kiranMe.status, 200);
 
@@ -223,8 +251,8 @@ test('RBAC, staff deactivation revokes active session (AT-13), and multi-tenant 
 
 test('concurrent double-booking prevention (AT-05), idempotency, reschedule, and cancel', async () => {
   resetRateLimiter();
-  const sameerToken = await demoSignIn('sameer.kulkarni@example.in');
-  const ananyaToken = await demoSignIn('ananya.verma@example.in');
+  const sameerToken = await signIn('sameer.kulkarni@example.in');
+  const ananyaToken = await signIn('ananya.verma@example.in');
 
   // Both patients concurrently try to book Dr. Arjun at 12:30 PM on 2026-12-12
   const [r1, r2] = await Promise.all([
@@ -309,7 +337,7 @@ test('concurrent double-booking prevention (AT-05), idempotency, reschedule, and
 
 test('patient duplicate check (AT-02), idempotent check-in (AT-07), and emergency priority validation', async () => {
   resetRateLimiter();
-  const receptionToken = await demoSignIn('neha.patil@arogyaclinic.in');
+  const receptionToken = await signIn('neha.patil@arogyaclinic.in');
 
   const create1 = await api('/api/v1/patients', {
     method: 'POST',
@@ -371,11 +399,11 @@ test('patient duplicate check (AT-02), idempotent check-in (AT-07), and emergenc
 
 test('consultation release, prescription PDF isolation (AT-06), versioned amendment (AT-10), and billing (AT-11/12)', async () => {
   resetRateLimiter();
-  const doctorToken = await demoSignIn('arjun.mehta@arogyaclinic.in');
-  const ananyaToken = await demoSignIn('ananya.verma@example.in');
-  const sameerToken = await demoSignIn('sameer.kulkarni@example.in');
-  const receptionToken = await demoSignIn('neha.patil@arogyaclinic.in');
-  const adminToken = await demoSignIn('riya.sharma@arogyaclinic.in');
+  const doctorToken = await signIn('arjun.mehta@arogyaclinic.in');
+  const ananyaToken = await signIn('ananya.verma@example.in');
+  const sameerToken = await signIn('sameer.kulkarni@example.in');
+  const receptionToken = await signIn('neha.patil@arogyaclinic.in');
+  const adminToken = await signIn('riya.sharma@arogyaclinic.in');
 
   // Patient cannot access draft prescription rx_1043
   const draftBlock = await api('/api/v1/prescriptions/rx_1043/pdf', { token: ananyaToken });
@@ -493,8 +521,8 @@ test('consultation release, prescription PDF isolation (AT-06), versioned amendm
 
 test('patient profile update, appointment no-show, and bill void are scoped and idempotent', async () => {
   resetRateLimiter();
-  const patientToken = await demoSignIn('sameer.kulkarni@example.in');
-  const receptionToken = await demoSignIn('neha.patil@arogyaclinic.in');
+  const patientToken = await signIn('sameer.kulkarni@example.in');
+  const receptionToken = await signIn('neha.patil@arogyaclinic.in');
 
   const profile = await api('/api/v1/patient/profile', {
     method: 'PATCH',

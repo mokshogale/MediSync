@@ -44,7 +44,7 @@ export function SignInScreen({ onAuthenticated }: SignInScreenProps) {
     e.preventDefault();
     setError('');
     if (!email.trim() || !password) {
-      setError('Enter your work email and password, or use a quick role preview below.');
+      setError('Enter your email and password.');
       return;
     }
     setLoading(true);
@@ -57,23 +57,6 @@ export function SignInScreen({ onAuthenticated }: SignInScreenProps) {
       onAuthenticated(res.user, res.tenant);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to sign in.');
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function handleDemoRole(targetEmail: string) {
-    setError('');
-    setLoading(true);
-    try {
-      const res = await apiFetch<LoginResponse>('/api/v1/auth/demo-session', {
-        method: 'POST',
-        body: JSON.stringify({ email: targetEmail }),
-      });
-      setAuthToken(res.token);
-      onAuthenticated(res.user, res.tenant);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to start preview session.');
     } finally {
       setLoading(false);
     }
@@ -317,7 +300,7 @@ export function SignInScreen({ onAuthenticated }: SignInScreenProps) {
                     type={showPw ? 'text' : 'password'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Enter password (or use Quick role preview)"
+                    placeholder="Enter your password"
                     autoComplete="current-password"
                     className="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest pl-10 pr-10 py-2.5 text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
                   />
@@ -340,43 +323,6 @@ export function SignInScreen({ onAuthenticated }: SignInScreenProps) {
                 <span className="font-body text-label-lg">{loading ? 'Signing in...' : 'Sign in to workspace'}</span>
               </button>
 
-              <div className="pt-4 border-t border-light-outline-variant flex flex-col gap-2">
-                <span className="font-body text-label-sm text-light-on-surface-variant">Quick role preview</span>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    disabled={loading}
-                    onClick={() => handleDemoRole('riya.sharma@arogyaclinic.in')}
-                    className="px-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-low hover:bg-light-surface-container text-center transition-colors"
-                  >
-                    <span className="font-body text-label-md text-light-on-surface">Admin (Riya)</span>
-                  </button>
-                  <button
-                    type="button"
-                    disabled={loading}
-                    onClick={() => handleDemoRole('arjun.mehta@arogyaclinic.in')}
-                    className="px-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-low hover:bg-light-surface-container text-center transition-colors"
-                  >
-                    <span className="font-body text-label-md text-light-on-surface">Doctor (Dr. Arjun)</span>
-                  </button>
-                  <button
-                    type="button"
-                    disabled={loading}
-                    onClick={() => handleDemoRole('neha.patil@arogyaclinic.in')}
-                    className="px-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-low hover:bg-light-surface-container text-center transition-colors"
-                  >
-                    <span className="font-body text-label-md text-light-on-surface">Receptionist (Neha)</span>
-                  </button>
-                  <button
-                    type="button"
-                    disabled={loading}
-                    onClick={() => handleDemoRole('sameer.kulkarni@example.in')}
-                    className="px-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-low hover:bg-light-surface-container text-center transition-colors"
-                  >
-                    <span className="font-body text-label-md text-light-on-surface">Patient (Sameer)</span>
-                  </button>
-                </div>
-              </div>
             </form>
           )}
 

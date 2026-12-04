@@ -54,7 +54,7 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   }
 
   if (!res.ok) {
-    if (res.status === 401 && onUnauthorizedHandler && !path.includes('/auth/login') && !path.includes('/auth/demo-session')) {
+    if (res.status === 401 && onUnauthorizedHandler && !path.includes('/auth/login')) {
       onUnauthorizedHandler();
     }
     const msg = typeof parsed.error === 'string' ? parsed.error : `Request failed (${res.status})`;

@@ -14,7 +14,7 @@ Full-stack, role-based Hospital Management System (HMS) for multi-tenant clinica
 ## Installation & Environment Setup
 1. Install dependencies:
    `npm install`
-2. Copy `.env.example` to `.env` and configure `SESSION_SECRET` (required `>= 32` characters in production).
+2. Copy `.env.example` to `.env`. Set a private `INITIAL_ADMIN_PASSWORD` (8–128 characters) to provision the seeded admin account on first startup; in production also set `SESSION_SECRET` (at least 32 characters). Never commit `.env`.
 
 ## Running Locally
 - Development server (Express API + Vite HMR):
@@ -22,6 +22,8 @@ Full-stack, role-based Hospital Management System (HMS) for multi-tenant clinica
 - Production build & start:
   `npm run build`
   `NODE_ENV=production npm start`
+
+The initial admin signs in as `riya.sharma@arogyaclinic.in` using the password supplied through `INITIAL_ADMIN_PASSWORD`. The password is only applied if that account has no password hash and is never reset on later restarts.
 
 ## Testing & Verification
 - Type check: `npm run lint`

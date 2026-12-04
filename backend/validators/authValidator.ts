@@ -18,19 +18,6 @@ export function validateLoginInput(body: unknown) {
   return { email, password, tenantId };
 }
 
-export function validateDemoSessionInput(body: unknown) {
-  const b = (body && typeof body === 'object' ? body : {}) as Record<string, unknown>;
-  const email = typeof b.email === 'string' ? b.email.trim().toLowerCase() : '';
-  const tenantId =
-    typeof b.tenantId === 'string' && b.tenantId.trim()
-      ? b.tenantId.trim()
-      : config.defaultTenantId;
-  if (!email) {
-    throw new ValidationError('Email is required.');
-  }
-  return { email, tenantId };
-}
-
 export function validateRegisterInput(body: unknown) {
   const b = (body && typeof body === 'object' ? body : {}) as Record<string, unknown>;
   const fullName = typeof b.fullName === 'string' ? b.fullName.trim() : '';

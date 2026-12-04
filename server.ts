@@ -1,6 +1,7 @@
 import path from 'node:path';
 import express from 'express';
 import { config } from './backend/config/env.ts';
+import { provisionInitialAdminPassword } from './backend/bootstrap.ts';
 import { logger } from './backend/config/logger.ts';
 import { createApiApp } from './backend/app.ts';
 import { initSchema, seedDatabase } from './backend/db.ts';
@@ -9,6 +10,10 @@ import { errorHandler } from './backend/middlewares/errorHandler.ts';
 async function startServer() {
   initSchema();
   seedDatabase();
+  const initialAdminPasswordProvisioned = provisionInitialAdminPassword(config.initialAdminPassword);
+  if (initialAdminPasswordProvisioned) {
+    logger.info('initial_admin_password_provisioned');
+  }
 
   const app = createApiApp();
 
@@ -33,7 +38,6 @@ async function startServer() {
     logger.info('server_started', {
       port: config.port,
       nodeEnv: config.nodeEnv,
-      demoLoginEnabled: config.demoLoginEnabled,
     });
   });
 }

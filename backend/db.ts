@@ -452,7 +452,7 @@ export function seedDatabase(): void {
   // Second tenant isolated patient (to prove strict tenant isolation)
   insertPatient.run('pat_pune_1', 'sahyadri-pune', 'SY-2026-0001', 'Aarav Deshpande', '+91 98111 00001', 40, 'Male', 'Kothrud, Pune', '', 'None', nowIso);
 
-  // Users (password_hash left null for demo-session accounts until reset/registered)
+  // Seeded accounts receive passwords only through the configured initial-admin bootstrap or user onboarding.
   const insertUser = db.prepare(
     `INSERT INTO users (id, tenant_id, email, full_name, role, password_hash, status, department_label, patient_id, doctor_id, created_at)
      VALUES (?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?)`
