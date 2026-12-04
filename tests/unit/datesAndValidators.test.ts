@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { computeSlotBucketKeys, isValidIsoDate, parseSlotMinutes } from '../../server/utils/dates.ts';
-import { validateInviteStaffInput, validateUpdateStaffInput } from '../../server/validators/adminValidator.ts';
-import { validateRegisterInput } from '../../server/validators/authValidator.ts';
-import { validateCreateBillInput, validateRecordPaymentInput } from '../../server/validators/billingValidator.ts';
-import { validateSaveEncounterInput } from '../../server/validators/encounterValidator.ts';
-import { validateCreatePatientInput } from '../../server/validators/patientValidator.ts';
+import { computeSlotBucketKeys, isValidIsoDate, parseSlotMinutes } from '../../backend/utils/dates.ts';
+import { validateInviteStaffInput, validateUpdateStaffInput } from '../../backend/validators/adminValidator.ts';
+import { validateRegisterInput } from '../../backend/validators/authValidator.ts';
+import { validateCreateBillInput, validateRecordPaymentInput } from '../../backend/validators/billingValidator.ts';
+import { validateSaveEncounterInput } from '../../backend/validators/encounterValidator.ts';
+import { validateCreatePatientInput } from '../../backend/validators/patientValidator.ts';
 
 test('parseSlotMinutes parses 12h slots accurately', () => {
   assert.equal(parseSlotMinutes('12:00 AM'), 0);

@@ -18,3 +18,4 @@
 - [x] Production `npm start` entrypoint starts successfully with an isolated database
 - [x] `/api/health` passes through the integration HTTP server
 - [x] Direct `/api/health` returns HTTP 200 with `db: connected` from a production-mode server process using an isolated database
+- [x] Moved backend implementation into the project-level `backend/` folder; tests and production entrypoint imports updated

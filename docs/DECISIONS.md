@@ -8,10 +8,10 @@
 - **Date**: 2026-12-04
 
 ## DEC-002
-- **Decision**: Preserve `server/` root layout and `server.ts` entrypoint while organizing `server/` into clean modular subdirectories (`config`, `constants`, `db`, `middlewares`, `validators`, `repositories`, `services`, `controllers`, `routes`, `integrations`).
-- **Why**: `package.json` (`tsx server.ts` / `node server.ts`) and Vite dev middleware are wired to `server.ts` at project root. Keeping `server.ts` and `server/` avoids unnecessary restructuring while achieving strict separation of concerns.
-- **Alternatives considered**: Moving everything to a separate `backend/src/` directory. Rejected per change-control and existing-structure guidelines.
-- **Impact**: Existing scripts (`npm run dev`, `npm run build`, `npm run lint`) continue working seamlessly.
+- **Decision**: Original decision to preserve `server/` root layout; superseded by DEC-008 after the project owner requested a visible `backend/` folder.
+- **Why**: `server.ts` remains at the project root because package scripts and Vite middleware use it as the runtime entrypoint.
+- **Alternatives considered**: Moving the entrypoint too. Rejected to preserve existing scripts and runtime wiring.
+- **Impact**: Backend modules moved to `backend/`; existing scripts continue targeting root `server.ts`.
 - **Date**: 2026-12-04
 
 ## DEC-003
@@ -47,4 +47,11 @@
 - **Why**: PRD `FR-APT-08` and Architecture Section 8 require preventing overlapping appointments when department slot durations/buffers span multiple 5- or 15-minute intervals. Using 5-minute atomic bucket keys (`YYYY-MM-DD|HH:MM` 24h) alongside primary slot key ensures any overlapping duration+buffer fails atomically at the DB unique index.
 - **Alternatives considered**: Keeping only exact start-time string keys. Rejected because 20-minute or 30-minute appointments could overlap adjacent 15-minute slots.
 - **Impact**: `slot_buckets` stores normalized 5-minute time buckets covering `[start, start + durationMin + bufferMin)` and availability checks verify all required buckets are free.
+- **Date**: 2026-12-04
+
+## DEC-008
+- **Decision**: Keep the application entrypoint as root `server.ts` and place backend modules in project-level `backend/`.
+- **Why**: The project owner requested a clearly visible backend folder; moving the existing modules satisfies this while retaining the working frontend integration and Node scripts.
+- **Alternatives considered**: Duplicating backend files under a new folder, rejected because it creates two sources of truth; moving the entrypoint too, rejected because existing scripts target root `server.ts`.
+- **Impact**: Imports, tests, and docs now use `backend/`; lint, all 11 tests, production build, and production health check pass after the move.
 - **Date**: 2026-12-04

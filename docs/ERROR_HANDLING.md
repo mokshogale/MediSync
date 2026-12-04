@@ -1,7 +1,7 @@
 # MediSync — Error Handling Standard
 
 ## Consistent Error Envelope
-All API errors flow through `AppError` subclasses and the centralized `errorHandler` middleware in `server/middlewares/errorHandler.ts`:
+All API errors flow through `AppError` subclasses and the centralized `errorHandler` middleware in `backend/middlewares/errorHandler.ts`:
 
 ```json
 {

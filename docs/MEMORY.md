@@ -2,12 +2,12 @@
 
 ## Current State
 - **Backend status**: Modularized Express + TypeScript REST API (`/api/v1`) running on Node v24 + `node:sqlite` (`medisync.db`).
-- **Current module**: Complete; production entrypoint and health check verified.
+- **Current module**: Complete; backend modules are in `backend/` and the root entrypoint works.
 - **Current phase**: Phase 1 — MVP Production Hardening.
 
 ## Completed
 - `/docs` AI context system (14 files) created and synchronized.
-- Core infrastructure: `server/config/env.ts`, `server/config/logger.ts` (with PII/secret redaction), `server/constants/index.ts`, `server/utils/errors.ts`, `server/utils/dates.ts`, `server/middlewares/security.ts`, `server/middlewares/errorHandler.ts`, `server/middlewares/rateLimiter.ts`, `server/middlewares/auth.ts`.
+- Core infrastructure: `backend/config/env.ts`, `backend/config/logger.ts` (with PII/secret redaction), `backend/constants/index.ts`, `backend/utils/errors.ts`, `backend/utils/dates.ts`, and `backend/middlewares/`.
 - Modules implemented (`validators` -> `repositories` -> `services` -> `controllers` -> `routes`):
   - Auth & Onboarding (`/api/v1/auth/*`)
   - Notifications (`/api/v1/notifications/*`)
@@ -21,11 +21,11 @@
 - Automated unit & integration tests in `tests/unit/` and `tests/integration/` (11/11 passing).
 
 ## In Progress
-- Production `npm start` boot and direct `/api/health` probe succeed with production settings and an isolated database.
+- No backend implementation work currently in progress.
 
 ## Important Decisions
-- `DEC-001`: Retained `node:sqlite` (`medisync.db`, WAL mode) behind `server/repositories/` instead of MongoDB for zero-daemon local operation and atomic `BEGIN IMMEDIATE` transactions.
-- `DEC-002`: Kept `server.ts` + `server/` directory structure to preserve `package.json` scripts and Vite middleware integration.
+- `DEC-001`: Retained `node:sqlite` (`medisync.db`, WAL mode) behind `backend/repositories/` instead of MongoDB for zero-daemon local operation and atomic `BEGIN IMMEDIATE` transactions.
+- `DEC-002`/`DEC-008`: Root `server.ts` remains the entrypoint; modules now live under `backend/` as requested, with scripts and Vite integration preserved.
 - `DEC-003`: Error envelope returns `{ success: false, error, message, code, correlationId, errors? }` for compatibility with `src/lib/api.ts` (`parsed.error`) and standard REST clients.
 - `DEC-006`: `/auth/demo-session` and `previewResetToken` fail closed in `NODE_ENV=production` unless `ENABLE_DEMO_LOGIN=true`.
 - `DEC-007`: 5-minute normalized `slot_buckets` (`YYYY-MM-DD|B:<minute>`) enforce duration overlap prevention at the SQLite unique index boundary.
@@ -40,11 +40,11 @@
 - Vite build emits a non-blocking warning about `__dirname` in `vite.config.ts`; build currently succeeds.
 
 ## Next Actions
-1. Continue with staging deployment and verify environment, persistence, backups, and frontend/API flows on the chosen host.
+1. For staging deployment, verify environment, persistence, backups, and frontend/API flows on the chosen host.
 
 ## Important Files
 - `server.ts` — Main HTTP + Vite/static entrypoint.
-- `server/app.ts` — `createApiApp()` factory with security, correlation, `/api/health`, `/api/v1`, error handlers.
-- `server/db.ts` — SQLite connection, schema, slot-bucket backfill, pilot seed data.
-- `server/routes.ts` — Composes all domain routers under `/api/v1`.
+- `backend/app.ts` — `createApiApp()` factory with security, correlation, `/api/health`, `/api/v1`, error handlers.
+- `backend/db.ts` — SQLite connection, schema, slot-bucket backfill, pilot seed data.
+- `backend/routes.ts` — Composes all domain routers under `/api/v1`.
 - `docs/API_CONTRACT.md` — Source of truth for REST endpoints and payloads.

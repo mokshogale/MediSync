@@ -7,7 +7,7 @@ Derived from `public/assets/aistudio/MediSync_Multi_Tenant_SaaS_Architecture_6cb
 React Frontend (Vite / Static Dist)
         │ HTTPS / JSON + Bearer Token
         ▼
-Express Application (server.ts)
+Express Application (root `server.ts` entrypoint)
   ├── Security Headers & CORS Middleware
   ├── Correlation ID & Structured Request Logger
   ├── Rate Limiters (Auth, Reset, Booking)
@@ -23,13 +23,13 @@ Express Application (server.ts)
 ```
 
 ## Layer Responsibilities
-- **Routes (`server/routes/`)**: HTTP verb + path + auth/role/rate-limit middleware + controller handler. Zero business logic or SQL.
-- **Middlewares (`server/middlewares/`)**: Correlation ID, security headers, CORS, rate limiting, token authentication (`req.auth`), RBAC (`requireRoles`), input validation, 404 & centralized error handler.
-- **Validators (`server/validators/`)**: Pure functions validating/sanitizing body/query/params and throwing structured `ValidationError` (`400`) with field-level `errors[]`.
-- **Controllers (`server/controllers/`)**: Parse validated inputs, invoke service methods with `req.auth` + `correlationId`, set status codes (`200`, `201`, `400`, `401`, `403`, `404`, `409`, `429`, `500`), return consistent JSON.
-- **Services (`server/services/`)**: Enforce business rules, object-level ownership, state transitions, atomic `BEGIN IMMEDIATE` transactions, audit logging, and notification dispatch.
-- **Repositories (`server/repositories/`)**: Encapsulate all `node:sqlite` SQL queries. Every tenant-owned query requires explicit `tenantId` parameter.
-- **Integrations (`server/integrations/`)**: `pdf.ts` (`PDFKit` prescription and payment receipt buffer generators).
+- **Routes (`backend/routes/`)**: HTTP verb + path + auth/role/rate-limit middleware + controller handler. Zero business logic or SQL.
+- **Middlewares (`backend/middlewares/`)**: Correlation ID, security headers, CORS, rate limiting, token authentication (`req.auth`), RBAC (`requireRoles`), input validation, 404 & centralized error handler.
+- **Validators (`backend/validators/`)**: Pure functions validating/sanitizing body/query/params and throwing structured `ValidationError` (`400`) with field-level `errors[]`.
+- **Controllers (`backend/controllers/`)**: Parse validated inputs, invoke service methods with `req.auth` + `correlationId`, set status codes (`200`, `201`, `400`, `401`, `403`, `404`, `409`, `429`, `500`), return consistent JSON.
+- **Services (`backend/services/`)**: Enforce business rules, object-level ownership, state transitions, atomic `BEGIN IMMEDIATE` transactions, audit logging, and notification dispatch.
+- **Repositories (`backend/repositories/`)**: Encapsulate all `node:sqlite` SQL queries. Every tenant-owned query requires explicit `tenantId` parameter.
+- **Integrations (`backend/integrations/`)**: `pdf.ts` (`PDFKit` prescription and payment receipt buffer generators).
 
 ## Core Data Flows
 

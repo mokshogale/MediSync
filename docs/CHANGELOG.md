@@ -1,6 +1,10 @@
 # MediSync — Changelog
 
 ## [2026-12-04]
+### Changed
+- Moved backend modules from `server/` to the visible project-level `backend/` directory while preserving the root `server.ts` entrypoint and runtime scripts.
+- Revalidated lint, all 11 tests, production build, and production `/api/health` after the move.
+
 ### Added
 - Closed patient profile update, appointment no-show, and bill void coverage; added integration coverage for protected profile fields and idempotent transitions.
 - Verified production-mode server health (`HTTP 200`, database connected) using an isolated SQLite database.

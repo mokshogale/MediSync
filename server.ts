@@ -1,10 +1,10 @@
 import path from 'node:path';
 import express from 'express';
-import { config } from './server/config/env.ts';
-import { logger } from './server/config/logger.ts';
-import { createApiApp } from './server/app.ts';
-import { initSchema, seedDatabase } from './server/db.ts';
-import { errorHandler } from './server/middlewares/errorHandler.ts';
+import { config } from './backend/config/env.ts';
+import { logger } from './backend/config/logger.ts';
+import { createApiApp } from './backend/app.ts';
+import { initSchema, seedDatabase } from './backend/db.ts';
+import { errorHandler } from './backend/middlewares/errorHandler.ts';
 
 async function startServer() {
   initSchema();

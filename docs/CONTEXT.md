@@ -48,7 +48,7 @@ Server-side RBAC (`requireRoles`) + strict tenant isolation (`req.auth.tenantId`
 - **Email/SMS/Object Storage**: Deferred in MVP; in-app notifications and reset-token preview (dev/demo only) act as MVP fallback.
 
 ## Current Implementation Status
-Refactoring existing monolithic prototype (`server/routes.ts`) into production-grade modular layers (`config`, `constants`, `middlewares`, `validators`, `repositories`, `services`, `controllers`, `routes`, `integrations`) with automated tests and persistent `/docs` context.
+Implemented modular Express backend under `backend/`, integrated with the root `server.ts` entrypoint and verified unit/integration test suite.
 
 ## Current Development Phase
 Phase 1 — MVP Hardening & Modularization

@@ -12,9 +12,9 @@ process.env.NODE_ENV = 'test';
 process.env.ENABLE_DEMO_LOGIN = 'true';
 process.env.SESSION_SECRET = 'test-secret-key-at-least-32-characters-long';
 
-const { initSchema, seedDatabase, db } = await import('../../server/db.ts');
-const { createApiApp } = await import('../../server/app.ts');
-const { resetRateLimiter } = await import('../../server/middlewares/rateLimiter.ts');
+const { initSchema, seedDatabase, db } = await import('../../backend/db.ts');
+const { createApiApp } = await import('../../backend/app.ts');
+const { resetRateLimiter } = await import('../../backend/middlewares/rateLimiter.ts');
 
 initSchema();
 seedDatabase();

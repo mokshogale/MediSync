@@ -39,7 +39,7 @@ All persistent architecture, requirements, database, security, and API specifica
 ## Project Structure
 ```text
 server.ts                  # Application entrypoint
-server/
+backend/
   app.ts                   # Express app factory, health check, error handling
   db.ts                    # SQLite schema & deterministic pilot seeding
   routes.ts                # /api/v1 router composition
