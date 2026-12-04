@@ -2,6 +2,9 @@
 
 ## [2026-12-04]
 ### Added
+- Closed patient profile update, appointment no-show, and bill void coverage; added integration coverage for protected profile fields and idempotent transitions.
+
+### Added
 - Created persistent `/docs` AI context system (`CONTEXT.md`, `REQUIREMENTS.md`, `ARCHITECTURE.md`, `API_CONTRACT.md`, `DATABASE.md`, `DECISIONS.md`, `BUSINESS_RULES.md`, `SECURITY.md`, `ERROR_HANDLING.md`, `VALIDATION.md`, `TESTING.md`, `DEPLOYMENT.md`, `CHANGELOG.md`, `TODO.md`).
 - Modularized backend architecture under `server/` (`config/`, `constants/`, `db/`, `middlewares/`, `validators/`, `repositories/`, `services/`, `controllers/`, `routes/`, `integrations/`).
 - Added centralized `AppError` + `errorHandler` + `notFoundHandler`, structured correlation logger, security headers & CORS middleware, and bounded rate limiter.

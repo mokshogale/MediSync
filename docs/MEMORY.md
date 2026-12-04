@@ -2,7 +2,7 @@
 
 ## Current State
 - **Backend status**: Modularized Express + TypeScript REST API (`/api/v1`) running on Node v24 + `node:sqlite` (`medisync.db`).
-- **Current module**: Gap closure (patient self-service profile update, appointment no-show transition, bill void with audit, live server entrypoint verification).
+- **Current module**: Complete; production entrypoint startup verified.
 - **Current phase**: Phase 1 — MVP Production Hardening.
 
 ## Completed
@@ -17,10 +17,11 @@
   - Check-in, Daily Token Queue & Emergency Priority (`/api/v1/queue/*`)
   - Clinical Encounters, Versioned Prescriptions, Patient Portal & PDFs (`/api/v1/encounters/*`, `/api/v1/prescriptions/:id/pdf`, `/api/v1/patient/portal`)
   - Server-Calculated Billing, Manual Payments & Receipt PDFs (`/api/v1/bills/*`)
-- Automated unit & integration tests in `tests/unit/` and `tests/integration/` (10/10 passing).
+  - Patient self-service profile updates, audited appointment no-show transitions, and reasoned bill voids.
+- Automated unit & integration tests in `tests/unit/` and `tests/integration/` (11/11 passing).
 
 ## In Progress
-- Completing remaining PRD P0/P1 backend capabilities (`PATCH /api/v1/patient/profile`, `PATCH /api/v1/appointments/:id/no-show`, `POST /api/v1/bills/:id/void`) and verifying live `server.ts` startup.
+- Production `npm start` boot succeeds with isolated database and production settings; direct loopback probe was unavailable in the execution environment. Integration test independently verifies `/api/health`.
 
 ## Important Decisions
 - `DEC-001`: Retained `node:sqlite` (`medisync.db`, WAL mode) behind `server/repositories/` instead of MongoDB for zero-daemon local operation and atomic `BEGIN IMMEDIATE` transactions.
@@ -39,10 +40,8 @@
 - Verify `node server.ts` (`npm start`) compatibility with Node v24 native TS stripping (e.g. `enum` / `namespace` / `.ts` imports).
 
 ## Next Actions
-1. Test `node server.ts` live boot + `/api/health`.
-2. Implement `GET/PATCH /api/v1/patient/profile`, `PATCH /api/v1/appointments/:id/no-show`, `POST /api/v1/bills/:id/void`.
-3. Add integration tests for the new endpoints and run `npm run lint`, `npm test`, `npm run build`.
-4. Update `MEMORY.md`, `API_CONTRACT.md`, `REQUIREMENTS.md`, `TODO.md`, `CHANGELOG.md`.
+1. Retry direct production-process health probe in an environment with local loopback access.
+2. Continue only with newly identified PRD requirements or deployment blockers.
 
 ## Important Files
 - `server.ts` — Main HTTP + Vite/static entrypoint.

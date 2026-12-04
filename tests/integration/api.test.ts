@@ -490,3 +490,46 @@ test('consultation release, prescription PDF isolation (AT-06), versioned amendm
   assert.equal(reports.json.monthlyRevenue, 1350);
   assert.equal(reports.json.paidBillsCount, 2);
 });
+
+test('patient profile update, appointment no-show, and bill void are scoped and idempotent', async () => {
+  resetRateLimiter();
+  const patientToken = await demoSignIn('sameer.kulkarni@example.in');
+  const receptionToken = await demoSignIn('neha.patil@arogyaclinic.in');
+
+  const profile = await api('/api/v1/patient/profile', {
+    method: 'PATCH',
+    token: patientToken,
+    body: { address: 'Updated test address' },
+  });
+  assert.equal(profile.status, 200);
+  assert.equal((profile.json.profile as { address: string }).address, 'Updated test address');
+
+  const protectedProfile = await api('/api/v1/patient/profile', {
+    method: 'PATCH',
+    token: patientToken,
+    body: { patientId: 'pat_ananya' },
+  });
+  assert.equal(protectedProfile.status, 400);
+
+  const noShow = await api('/api/v1/appointments/apt_sameer/no-show', {
+    method: 'PATCH',
+    token: receptionToken,
+    body: { reason: 'Patient did not arrive' },
+  });
+  assert.equal(noShow.status, 200);
+  const noShowAgain = await api('/api/v1/appointments/apt_sameer/no-show', {
+    method: 'PATCH', token: receptionToken, body: { reason: 'Retry' },
+  });
+  assert.equal(noShowAgain.status, 200);
+  assert.equal(noShowAgain.json.idempotent, true);
+
+  const voided = await api('/api/v1/bills/bill_0890/void', {
+    method: 'POST', token: receptionToken, body: { reason: 'Entered against wrong patient' },
+  });
+  assert.equal(voided.status, 200);
+  const voidedAgain = await api('/api/v1/bills/bill_0890/void', {
+    method: 'POST', token: receptionToken, body: { reason: 'Retry' },
+  });
+  assert.equal(voidedAgain.status, 200);
+  assert.equal(voidedAgain.json.idempotent, true);
+});

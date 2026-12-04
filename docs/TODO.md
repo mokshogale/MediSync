@@ -11,4 +11,10 @@
 - [x] Encounters, Prescriptions & PDF module: workspace, versioned amendments, follow-up, PDF streaming
 - [x] Billing & Receipts module: server-calculated bills, manual payments, idempotency, receipt PDF
 - [x] Automated unit & integration test suite (`tests/unit`, `tests/integration`)
-- [x] Final verification (`npm run lint`, `npm test`, `npm run build`, docs sync)
+- [x] Patient self-service profile read/update with protected-field validation and audit
+- [x] Appointment no-show transition with role/ownership checks, audit, notification, and idempotency
+- [x] Reasoned bill void with role checks, audit, and idempotency
+- [x] Final verification (`npm run lint`, `npm test`, `npm run build`)
+- [x] Production `npm start` entrypoint starts successfully with an isolated database
+- [x] `/api/health` passes through the integration HTTP server
+- [!] Direct `/api/health` probe against the separately launched production process timed out in this execution environment; retry where local loopback access is available

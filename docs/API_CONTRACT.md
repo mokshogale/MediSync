@@ -13,6 +13,8 @@ All authenticated endpoints require `Authorization: Bearer <token>`. Tenant cont
 - `POST /api/v1/auth/reset-password` — Public (Rate limited). Req: `{ token, newPassword }`. Res `200`: `{ message }`. Errors: `400 VALIDATION_ERROR | INVALID_RESET_TOKEN`.
 - `POST /api/v1/auth/logout` — Auth: Any role. Res `200`: `{ ok: true }`.
 - `GET /api/v1/auth/me` — Auth: Any role. Res `200`: `{ user, tenant, patientProfile, unreadNotifications }`.
+- `GET /api/v1/patient/profile` — Auth: `PATIENT` (own profile). Res `200`: `{ profile }`.
+- `PATCH /api/v1/patient/profile` — Auth: `PATIENT` (own profile). Req: any of `{ fullName?, phone?, age?, gender?, address?, emergencyContact? }`. Protected identity, tenant, role, and allergy fields cannot be changed. Res `200`: `{ profile }`. Errors: `400 VALIDATION_ERROR`, `404 NOT_FOUND`.
 
 ## 2. Notifications
 - `GET /api/v1/notifications` — Auth: Any role (own notifications). Res `200`: `{ items }`.
@@ -35,6 +37,7 @@ All authenticated endpoints require `Authorization: Bearer <token>`. Tenant cont
 - `POST /api/v1/appointments` — Auth: `PATIENT`, `RECEPTIONIST`, `ADMIN`, `DOCTOR` (Rate limited). Req: `{ patientId?, doctorId, aptDate, slotTime, visitType?, reason?, idempotencyKey? }`. Res `201` (or `200` deduplicated): `{ appointment, deduplicated? }`. Errors: `400`, `404`, `409 SLOT_CONFLICT`.
 - `PATCH /api/v1/appointments/:id/reschedule` — Auth: `PATIENT` (own), `RECEPTIONIST`, `ADMIN` (Rate limited). Req: `{ aptDate, slotTime }`. Res `200`: `{ ok: true, apt_date, slot_time }`. Errors: `400`, `403`, `404`, `409 SLOT_CONFLICT`.
 - `PATCH /api/v1/appointments/:id/cancel` — Auth: `PATIENT` (own), `DOCTOR` (own), `RECEPTIONIST`, `ADMIN`. Req: `{ reason? }`. Res `200`: `{ ok: true, idempotent? }`.
+- `PATCH /api/v1/appointments/:id/no-show` — Auth: `DOCTOR` (own), `RECEPTIONIST`, `ADMIN`. Req: `{ reason? }`. Res `200`: `{ ok: true, idempotent? }`. Errors: `400 INVALID_STATUS`, `403 FORBIDDEN`, `404 NOT_FOUND`.
 
 ## 5. Patients
 - `GET /api/v1/patients?q=&page=&limit=` — Auth: `RECEPTIONIST`, `ADMIN`, `DOCTOR`. Res `200`: `{ items, total, pagination }`.
@@ -56,4 +59,5 @@ All authenticated endpoints require `Authorization: Bearer <token>`. Tenant cont
 - `GET /api/v1/bills?page=&limit=` — Auth: `RECEPTIONIST`, `ADMIN`, `PATIENT` (own only). Res `200`: `{ items, pagination }`.
 - `POST /api/v1/bills` — Auth: `RECEPTIONIST`, `ADMIN`. Req: `{ patientId, doctorId, lineItems: [{ label, code?, amount }], adjustment?, encounterId?, appointmentId? }`. Res `201`: `{ id, bill_number, total_amount }`.
 - `POST /api/v1/bills/:id/payments` — Auth: `RECEPTIONIST`, `ADMIN`. Req: `{ amount?, method?, referenceNote?, idempotencyKey? }`. Res `201` (or `200` deduplicated): `{ payment, deduplicated? }`.
+- `POST /api/v1/bills/:id/void` — Auth: `RECEPTIONIST`, `ADMIN`. Req: `{ reason }` (required). Res `200`: `{ ok: true, idempotent? }`. Errors: `400 VALIDATION_ERROR`, `404 NOT_FOUND`.
 - `GET /api/v1/bills/:id/receipt.pdf` — Auth: `RECEPTIONIST`, `ADMIN`, `PATIENT` (own only). Res `200` `application/pdf`.
