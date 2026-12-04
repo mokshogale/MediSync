@@ -38,7 +38,8 @@ export function loadConfig(): AppConfig {
   const corsOrigins = corsRaw
     .split(',')
     .map((s) => s.trim())
-    .filter(Boolean);
+    .filter(Boolean)
+    .map((origin) => origin.replace(/\/+$/, ''));
 
   return {
     nodeEnv,

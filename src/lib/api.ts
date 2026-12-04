@@ -1,6 +1,17 @@
 // Session token held strictly in JS memory (never localStorage or sessionStorage)
 let memoryToken: string | null = null;
 let onUnauthorizedHandler: (() => void) | null = null;
+const configuredApiBaseUrl = import.meta.env?.VITE_API_BASE_URL || '';
+
+export function resolveApiUrl(path: string, baseUrl = configuredApiBaseUrl): string {
+  if (/^https?:\/\//i.test(path)) {
+    return path;
+  }
+
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  const normalizedBaseUrl = baseUrl.trim().replace(/\/+$/, '');
+  return `${normalizedBaseUrl}${normalizedPath}`;
+}
 
 export function setAuthToken(token: string | null): void {
   memoryToken = token;
@@ -38,7 +49,7 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
 
   let res: Response;
   try {
-    res = await fetch(path, { ...init, headers });
+    res = await fetch(resolveApiUrl(path), { ...init, headers });
   } catch {
     throw new ApiError('Network connection unavailable. Please check your connection and retry.', 0, 'NETWORK_ERROR');
   }
@@ -71,7 +82,7 @@ export async function downloadAuthenticatedPdf(path: string, filename: string): 
     headers.set('Authorization', `Bearer ${memoryToken}`);
   }
 
-  const res = await fetch(path, { headers });
+  const res = await fetch(resolveApiUrl(path), { headers });
   if (!res.ok) {
     let msg = 'Document download failed. Please retry.';
     try {

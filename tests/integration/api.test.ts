@@ -10,6 +10,7 @@ const tempDbPath = path.join(tempDir, 'test-medisync.db');
 process.env.MEDISYNC_DB_PATH = tempDbPath;
 process.env.NODE_ENV = 'test';
 process.env.SESSION_SECRET = 'test-secret-key-at-least-32-characters-long';
+process.env.CORS_ORIGIN = 'https://frontend.example.test/';
 
 const { initSchema, seedDatabase, db } = await import('../../backend/db.ts');
 const { createApiApp } = await import('../../backend/app.ts');
@@ -108,6 +109,23 @@ test('health endpoint & centralized 404/invalid JSON handling', async () => {
   const badJson = await api('/api/v1/auth/login', { method: 'POST', rawBody: '{invalid-json' });
   assert.equal(badJson.status, 400);
   assert.equal(badJson.json.code, 'INVALID_JSON');
+});
+
+test('CORS preflight allows configured frontend origin and auth headers', async () => {
+  const response = await fetch(`${baseUrl}/api/v1/auth/login`, {
+    method: 'OPTIONS',
+    headers: {
+      Origin: 'https://frontend.example.test',
+      'Access-Control-Request-Method': 'POST',
+      'Access-Control-Request-Headers': 'authorization,content-type',
+    },
+  });
+
+  assert.equal(response.status, 204);
+  assert.equal(response.headers.get('access-control-allow-origin'), 'https://frontend.example.test');
+  assert.match(response.headers.get('access-control-allow-methods') || '', /POST/);
+  assert.match(response.headers.get('access-control-allow-headers') || '', /Authorization/i);
+  assert.match(response.headers.get('access-control-allow-headers') || '', /Content-Type/i);
 });
 
 test('auth registration, password login, logout, single-use reset, and session revocation', async () => {

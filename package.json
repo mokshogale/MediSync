@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "test": "node --test tests/unit/datesAndValidators.test.ts tests/integration/api.test.ts"
+    "test": "node --test tests/unit/datesAndValidators.test.ts tests/unit/api.test.ts tests/integration/api.test.ts"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
